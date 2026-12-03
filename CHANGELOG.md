@@ -10,7 +10,19 @@ What changed in removarr, written for the person who runs it.
 
 ## Unreleased
 
-Nothing yet.
+### Running as a service
+
+#### Scope
+
+- **README:** a new section, "Running as a service", explains how removarr starts at boot and after a crash with Docker's restart policy, and gives an optional systemd unit.
+
+#### Deployment
+
+Nothing to do.
+
+#### Breaking changes
+
+None.
 
 ## 0.1.0 (2026-11-27)
 
