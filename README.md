@@ -34,6 +34,48 @@ To update, pull the new image and start the container again:
 
 The database migrates itself and stays in the volume.
 
+## Running as a service
+
+The compose example sets `restart: unless-stopped`: Docker starts removarr again after a crash and after the host reboots. Two things are needed for that.
+
+1. Docker itself starts at boot. On Debian and other systemd distributions:
+
+       sudo systemctl enable --now docker
+
+2. The compose file stays in a fixed directory, for example `/opt/removarr`, and removarr is started once from there:
+
+       cd /opt/removarr && docker compose up -d
+
+Reboot once and check with `docker ps` that removarr comes back and shows `healthy`.
+
+With `unless-stopped`, a container you stopped yourself, with `docker stop` or `docker compose stop`, stays stopped after a reboot. To start it at boot in any case, use `restart: always`.
+
+To manage removarr with `systemctl` as well, add a unit, for example `/etc/systemd/system/removarr.service`:
+
+    [Unit]
+    Description=removarr
+    Requires=docker.service
+    After=docker.service network-online.target
+    Wants=network-online.target
+
+    [Service]
+    Type=oneshot
+    RemainAfterExit=yes
+    WorkingDirectory=/opt/removarr
+    ExecStart=/usr/bin/docker compose up -d
+    ExecStop=/usr/bin/docker compose stop
+    TimeoutStopSec=150
+
+    [Install]
+    WantedBy=multi-user.target
+
+Use the path that `command -v docker` prints if it is not `/usr/bin/docker`. Then:
+
+    sudo systemctl daemon-reload
+    sudo systemctl enable --now removarr
+
+`TimeoutStopSec=150` gives a running execution time to finish; see "Stopping".
+
 ## First steps
 
 1. Open `http://<address>:7272` in a browser.
